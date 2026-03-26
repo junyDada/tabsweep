@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=600, initial-scale=1.0">
+  <title>TabSweep</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Fallback shown if JS fails entirely -->
+    <div id="js-fallback" style="padding:24px;text-align:center;color:#e8e4df;">
+      <p style="font-size:15px;margin-bottom:8px;">🧹 TabSweep</p>
+      <p style="font-size:12px;color:#9a968f;">Loading...</p>
+    </div>
+
+    <!-- SETTINGS PANEL (shown when not configured) -->
+    <div id="settings-panel" class="panel hidden">
+      <div class="settings-header">
+        <div class="logo-row">
+          <span class="logo-icon">🧹</span>
+          <h1>TabSweep</h1>
+        </div>
+        <p class="subtitle">Connect your accounts to get started</p>
+      </div>
+
+      <div class="settings-section">
+        <label class="field-label">Claude API Key</label>
+        <div class="input-row">
+          <input type="password" id="claude-key-input" placeholder="sk-ant-..." spellcheck="false" />
+          <button id="toggle-key-vis" class="icon-btn" title="Show/hide">👁</button>
+        </div>
+        <p class="field-hint">Get yours at <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a></p>
+      </div>
+
+      <div class="settings-section">
+        <label class="field-label">Google OAuth (for Sheets)</label>
+        <div class="input-row">
+          <input type="text" id="google-client-id" placeholder="Client ID" spellcheck="false" />
+        </div>
+        <div class="input-row" style="margin-top: 6px;">
+          <input type="password" id="google-client-secret" placeholder="Client Secret" spellcheck="false" />
+        </div>
+        <p class="field-hint">Create at <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a> → OAuth 2.0 → <strong>Desktop app</strong> type</p>
+      </div>
+
+      <button id="save-settings-btn" class="primary-btn">Save & Open Google Sign-in</button>
+      <div id="settings-status" class="status-msg hidden"></div>
+
+      <!-- Step 2: code paste (hidden initially) -->
+      <div id="code-step" class="settings-section hidden" style="margin-top: 16px;">
+        <label class="field-label">Paste Authorization Code</label>
+        <p class="field-hint" style="margin-bottom:8px;">After you authorize in the Google tab, copy the code shown on screen and paste it here.</p>
+        <div class="input-row">
+          <input type="text" id="google-auth-code" placeholder="4/0AanR..." spellcheck="false" />
+        </div>
+        <button id="submit-code-btn" class="primary-btn" style="margin-top: 10px;">Connect Google Sheets</button>
+      </div>
+    </div>
+
+    <!-- MAIN PANEL -->
+    <div id="main-panel" class="panel hidden">
+
+      <!-- Top bar -->
+      <div class="topbar">
+        <div class="logo-row-sm">
+          <span class="logo-icon-sm">🧹</span>
+          <span class="logo-text-sm">TabSweep</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="rescan-btn" class="ghost-btn" title="Re-scan tabs">↻ Scan</button>
+          <button id="settings-btn" class="ghost-btn" title="Settings">⚙</button>
+        </div>
+      </div>
+
+      <!-- Survey Dashboard -->
+      <div id="survey-section">
+        <div id="loading-survey" class="loading-state">
+          <div class="spinner"></div>
+          <p>Scanning your tabs across all windows...</p>
+        </div>
+
+        <div id="survey-dashboard" class="hidden">
+          <div class="stat-grid">
+            <div class="stat-card accent">
+              <div class="stat-number" id="stat-total">0</div>
+              <div class="stat-label">Total Tabs</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="stat-windows">0</div>
+              <div class="stat-label">Windows</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="stat-dupes">0</div>
+              <div class="stat-label">Duplicates</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="stat-pinned">0</div>
+              <div class="stat-label">Pinned</div>
+            </div>
+          </div>
+
+          <!-- Categories breakdown -->
+          <div id="categories-section">
+            <h3 class="section-title">By Category</h3>
+            <div id="category-bars"></div>
+          </div>
+
+          <!-- Top domains -->
+          <div id="domains-section">
+            <h3 class="section-title">Top Domains</h3>
+            <div id="domain-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div id="chat-divider" class="hidden">
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- Chat Interface -->
+      <div id="chat-section" class="hidden">
+        <div id="chat-messages"></div>
+        <div id="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Tell TabSweep what to do..." />
+          <button id="send-btn" class="send-btn">→</button>
+        </div>
+      </div>
+
+      <!-- Action feedback -->
+      <div id="action-toast" class="toast hidden"></div>
+    </div>
+
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
